@@ -1,0 +1,7 @@
+.next
+node_modules
+.env*.local
+.pnpm-store
+tsconfig.tsbuildinfo
+thunderid/
+.DS_Store

@@ -1,0 +1,288 @@
+resource_type: resource_server
+id: 01910000-0000-7000-8000-000000000020
+name: Project Tracker API
+description: Resources and actions used by the ThunderID Project Tracker demo.
+identifier: http://localhost:3000/api
+handle: project-tracker
+ouHandle: default
+resources:
+  - name: Organization
+    handle: org
+    description: Tenant workspace boundary.
+    actions:
+      - name: Read
+        handle: read
+        description: View organizations the signed-in user belongs to.
+  - name: Project
+    handle: project
+    description: Projects that live inside organizations.
+    actions:
+      - name: Read
+        handle: read
+        description: View projects.
+      - name: Create
+        handle: create
+        description: Create projects.
+  - name: Issue
+    handle: issue
+    description: Work items in a project.
+    actions:
+      - name: Read
+        handle: read
+        description: Read issues.
+      - name: Create
+        handle: create
+        description: Create issues.
+      - name: Update
+        handle: update
+        description: Update issue status.
+  - name: AI Assistant
+    handle: ai-assistant
+    description: Chat assistant entry point.
+    actions:
+      - name: Use
+        handle: use
+        description: Open and use the assistant.
+  - name: AI Issue
+    handle: ai-issue
+    description: AI issue analysis and mutation tools.
+    actions:
+      - name: Summarize
+        handle: summarize
+        description: Let the assistant summarize issue lists.
+      - name: Create
+        handle: create
+        description: Let the assistant create an issue on behalf of a user.
+---
+resource_type: group
+id: 01910000-0000-7000-8000-000000000101
+name: Project Tracker Owners
+description: Full access to the Project Tracker demo.
+ouHandle: default
+members:
+  - id: 01910000-0000-7000-8000-000000000201
+    type: user
+---
+resource_type: group
+id: 01910000-0000-7000-8000-000000000102
+name: Project Tracker Managers
+description: Can manage issues and authorize AI issue creation.
+ouHandle: default
+members:
+  - id: 01910000-0000-7000-8000-000000000202
+    type: user
+---
+resource_type: group
+id: 01910000-0000-7000-8000-000000000103
+name: Project Tracker Viewers
+description: Read-only project users.
+ouHandle: default
+members:
+  - id: 01910000-0000-7000-8000-000000000203
+    type: user
+resource_type: role
+id: 01910000-0000-7000-8000-000000000301
+name: Project Tracker Owner
+description: Full project, issue, and AI workflow permissions.
+ouHandle: default
+permissions:
+  - resourceServerId: 01910000-0000-7000-8000-000000000020
+    permissions:
+      - org:read
+      - project:read
+      - project:create
+      - issue:read
+      - issue:create
+      - issue:update
+      - ai-assistant:use
+      - ai-issue:summarize
+      - ai-issue:create
+assignments:
+  - id: 01910000-0000-7000-8000-000000000101
+    type: group
+---
+resource_type: role
+id: 01910000-0000-7000-8000-000000000302
+name: Project Tracker Manager
+description: Issue management plus AI issue creation.
+ouHandle: default
+permissions:
+  - resourceServerId: 01910000-0000-7000-8000-000000000020
+    permissions:
+      - org:read
+      - project:read
+      - issue:read
+      - issue:create
+      - issue:update
+      - ai-assistant:use
+      - ai-issue:summarize
+      - ai-issue:create
+assignments:
+  - id: 01910000-0000-7000-8000-000000000102
+    type: group
+---
+resource_type: role
+id: 01910000-0000-7000-8000-000000000303
+name: Project Tracker Viewer
+description: Read-only organization, project, and issue access.
+ouHandle: default
+permissions:
+  - resourceServerId: 01910000-0000-7000-8000-000000000020
+    permissions:
+      - org:read
+      - project:read
+      - issue:read
+assignments:
+  - id: 01910000-0000-7000-8000-000000000103
+    type: group
+resource_type: role
+id: 01910000-0000-7000-8000-000000000305
+name: Project Tracker Agent Runtime
+description: Constrained role for the assistant agent's own token.
+ouHandle: default
+permissions:
+  - resourceServerId: 01910000-0000-7000-8000-000000000020
+    permissions:
+      - org:read
+      - project:read
+      - issue:read
+      - ai-assistant:use
+      - ai-issue:summarize
+assignments:
+  - id: 01910000-0000-7000-8000-000000000501
+    type: agent
+---
+resource_type: user
+id: 01910000-0000-7000-8000-000000000201
+type: Person
+ouHandle: default
+attributes:
+  username: ava.owner
+  sub: ava.owner
+  email: ava.owner@example.com
+  name: Ava Owner
+  given_name: Ava
+  family_name: Owner
+credentials:
+  password: AvaOwner123!
+---
+resource_type: user
+id: 01910000-0000-7000-8000-000000000202
+type: Person
+ouHandle: default
+attributes:
+  username: milo.manager
+  sub: milo.manager
+  email: milo.manager@example.com
+  name: Milo Manager
+  given_name: Milo
+  family_name: Manager
+credentials:
+  password: MiloManager123!
+---
+resource_type: user
+id: 01910000-0000-7000-8000-000000000203
+type: Person
+ouHandle: default
+attributes:
+  username: nia.viewer
+  sub: nia.viewer
+  email: nia.viewer@example.com
+  name: Nia Viewer
+  given_name: Nia
+  family_name: Viewer
+credentials:
+  password: NiaViewer123!
+---
+resource_type: application
+id: 01910000-0000-7000-8000-000000000401
+name: Project Tracker
+description: Next.js demo app for ThunderID-scoped AI workflows.
+ouHandle: default
+url: http://localhost:3000
+logoUrl: "emoji:📋"
+authFlowId: 01900000-0000-7000-8000-000000000068
+registrationFlowId: 01900000-0000-7000-8000-000000000069
+isRegistrationFlowEnabled: false
+allowedUserTypes:
+  - Person
+inboundAuthConfig:
+  - type: oauth2
+    config:
+      clientId: PROJECT_TRACKER
+      clientSecret: project-tracker-local-secret-change-me
+      redirectUris:
+        - http://localhost:3000
+      grantTypes:
+        - authorization_code
+        - refresh_token
+      responseTypes:
+        - code
+      pkceRequired: true
+      tokenEndpointAuthMethod: client_secret_basic
+      publicClient: false
+      token:
+        accessToken:
+          userConfig:
+            validityPeriod: 3600
+            attributes:
+              - given_name
+              - family_name
+              - email
+              - groups
+              - name
+              - ouId
+        idToken:
+          validityPeriod: 3600
+          userAttributes:
+            - given_name
+            - family_name
+            - email
+            - groups
+            - name
+            - ouId
+      scopeClaims:
+        profile:
+          - name
+          - given_name
+          - family_name
+        email:
+          - email
+        group:
+          - groups
+        ou:
+          - ouId
+---
+resource_type: agent
+id: 01910000-0000-7000-8000-000000000501
+type: default
+name: PROJECT-TRACKER-ASSISTANT
+description: Agent identity used by the demo AI assistant.
+ouHandle: default
+attributes:
+  modelProvider: openai
+  model: gpt-4o-mini
+  function: assistant
+inboundAuthConfig:
+  - type: oauth2
+    config:
+      clientId: PROJECT_TRACKER_ASSISTANT
+      clientSecret: project-tracker-agent-secret-change-me
+      redirectUris:
+        - http://localhost:3000/agent-callback
+      grantTypes:
+        - client_credentials
+        - authorization_code
+      responseTypes:
+        - code
+      pkceRequired: true
+      tokenEndpointAuthMethod: client_secret_basic
+      publicClient: false
+      token:
+        accessToken:
+          agentConfig:
+            validityPeriod: 900
+            attributes:
+              - modelProvider
+              - model
+              - function
